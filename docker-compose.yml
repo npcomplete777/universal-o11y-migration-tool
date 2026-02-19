@@ -1,0 +1,28 @@
+services:
+  migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrator
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - KIBANA_MCP_BINARY=/usr/local/bin/kibana-mcp
+      - DASH0_MCP_BINARY=/usr/local/bin/dash0-mcp
+      - KIBANA_URL=${KIBANA_URL:-http://host.docker.internal:5601}
+      - DASH0_API_URL=${DASH0_API_URL:-https://api.dash0.com}
+      - DASH0_AUTH_TOKEN=${DASH0_AUTH_TOKEN}
+      - DASH0_DATASET=${DASH0_DATASET}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    depends_on:
+      - migrator
+    restart: unless-stopped
